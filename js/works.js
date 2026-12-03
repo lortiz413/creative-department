@@ -110,7 +110,16 @@ export const BUILT = [
     desc: { en: "One continuous shot, in through the rear window, around the dog and out the windshield, shown next to the 3D scene that planned it.", es: "Una sola toma continua, entra por el cristal trasero, rodea al perro y sale por el parabrisas, al lado de la escena 3D que la planificó." } },
   { id: "precio", title: "Precio Final",
     kind: { en: "Triangle Dealers, 3D blockout and final render", es: "Triangle Dealers, blockout 3D y render final" },
-    desc: { en: "A dealership blocked in simple shapes, then lit up with fireworks and balloons.", es: "Un dealer bloqueado en figuras simples, y después encendido con fuegos artificiales y bombas." } }
+    desc: { en: "A dealership blocked in simple shapes, then lit up with fireworks and balloons.", es: "Un dealer bloqueado en figuras simples, y después encendido con fuegos artificiales y bombas." } },
+  { id: "copur", title: "El Meson COPUR",
+    kind: { en: "Commercial for El Meson Sandwiches", es: "Comercial para El Meson Sandwiches" },
+    desc: { en: "A dunk high over the island, then straight to El Meson for the sandwich.", es: "Un donqueo sobre la isla, y de ahí directo a El Meson por el sándwich." } },
+  { id: "redcarpet", title: "Lexus Red Carpet",
+    kind: { en: "Commercial for Lexus", es: "Comercial para Lexus" },
+    desc: { en: "The lineup rolls onto a red carpet while photographers fire flashes from every side.", es: "La línea de modelos entra a una alfombra roja mientras los fotógrafos disparan flashes desde todos lados." } },
+  { id: "coop", title: "Coop Rincón",
+    kind: { en: "Commercial for Coop Rincón", es: "Comercial para Coop Rincón" },
+    desc: { en: "A boy looks up at his father outside the family restaurant. Years later it is his, with the cooperative behind him.", es: "Un niño mira a su papá frente al restaurante de la familia. Años después es suyo, con la cooperativa detrás." } }
 ];
 
 // ===== Round 6: curation =====
@@ -125,7 +134,7 @@ export const LEAD_IDS = ["meson", "gxsplit", "precio", "cupid", "rav4", "ath", "
 
 // Archive filter for each film: brand, original or fan. Anything not listed counts as original.
 export const CATS = {
-  meson: "brand", gxsplit: "brand", precio: "brand", cupid: "brand", vans: "brand", rav4: "brand", ath: "brand",
+  meson: "brand", gxsplit: "brand", precio: "brand", copur: "brand", redcarpet: "brand", coop: "brand", cupid: "brand", vans: "brand", rav4: "brand", ath: "brand",
   thriller: "brand", pulse: "brand", bee: "brand", isla: "brand", bedwell: "brand",
   harry: "fan", quick: "fan", titan: "fan", dragons: "fan", kill: "fan", constantine: "fan", jurassic: "fan", yuja: "fan"
 };
