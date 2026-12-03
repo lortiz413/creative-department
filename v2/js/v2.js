@@ -108,10 +108,49 @@ document.addEventListener("click", e => {
 $(".player__close").addEventListener("click", () => player.close());
 player.addEventListener("close", () => { pv.pause(); pv.removeAttribute("src"); pv.load(); });
 
+/* ---------- brief form: any [data-brief] opens it ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-brief]"), fab = $(".fab");
+  if (!b || !fab) return;            // if the form script did not load, the link still goes to Instagram
+  e.preventDefault(); fab.hidden = false; fab.click();
+});
+
+/* ---------- hero wall of screens ---------- */
+const WALL = ["harry","vans","skullrider","hekate","titan","isla","meson","dragons","witch","quick","cupid","werewolf","precio","kill","flow","pigeon","gxsplit","coven","yuja","zombies","rav4","slowmagic","iseethem","jurassic","ath","bee","constantine","thriller","you","pulse","rooftop","bedwell"];
+const wallEl = $(".open__wall"), wallRows = [];
+{
+  const R = 5, per = Math.ceil(WALL.length / R);
+  for (let r = 0; r < R; r++) {
+    const ids = []; for (let k = 0; k < per; k++) ids.push(WALL[(r * per + k) % WALL.length]);
+    const row = document.createElement("div"); row.className = "wall__row";
+    row.innerHTML = [...ids, ...ids].map(id => `<i style="background-image:url(wall/${id}.jpg)"></i>`).join("");
+    wallEl.append(row); wallRows.push(row);
+  }
+}
+let wallT = 0, wallX = 0, wallLoop = 1, wallOn = true;
+function wallTick(t) {
+  requestAnimationFrame(wallTick);
+  if (!wallOn || document.hidden) { wallT = t; return; }
+  const dt = Math.min(50, t - (wallT || t)); wallT = t;
+  wallX += dt * 0.018;
+  wallRows.forEach((r, i) => {
+    const x = (wallX * (0.7 + i * 0.22)) % wallLoop;
+    r.style.transform = `translate3d(${(i % 2 ? -wallLoop + x : -x).toFixed(1)}px,0,0)`;
+  });
+}
+if (!calm) {
+  requestAnimationFrame(wallTick);
+  setInterval(() => {
+    if (!wallOn || document.hidden) return;
+    const all = wallEl.querySelectorAll("i"), el = all[Math.random() * all.length | 0];
+    el.classList.add("zap"); setTimeout(() => el.classList.remove("zap"), 140);
+  }, 700);
+}
+
 /* ---------- lazy video: load and play only while on screen ---------- */
 const vio = new IntersectionObserver(es => es.forEach(e => {
   const v = e.target;
-  if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else if (v.src) v.pause();
+  if (e.isIntersecting) { if (!v.src) v.src = innerWidth > 820 ? v.dataset.src.replace("sizzle_m", "sizzle") : v.dataset.src; v.play().catch(() => {}); } else if (v.src) v.pause();
 }), { rootMargin: "20% 0px" });
 $$("video[data-src]").forEach(v => vio.observe(v));
 
@@ -151,6 +190,7 @@ function measure() {
   lyEnd = vh * (phone ? 0.62 : 0.5) - (list.offsetHeight - lh / 2);
   endWord.style.fontSize = "200px";
   endWord.style.fontSize = (200 * (vw * 0.94) / endWord.scrollWidth).toFixed(1) + "px";
+  { const first = wallRows[0].children; wallLoop = (first[0].offsetWidth + vh * 0.011) * (first.length / 2); }
   hzDist = Math.max(0, track.scrollWidth - vw);
   hz.style.height = vh + hzDist + "px";
   frame();
@@ -167,7 +207,10 @@ function frame() {
     const z = ease(clamp((p - 0.03) / 0.3));
     const s = stage.style;
     s.setProperty("--foot", (1 - clamp(p / 0.07)).toFixed(3));
-    s.setProperty("--z", (1 + z * (phone ? 2.3 : 1.9)).toFixed(4));
+    s.setProperty("--z", (1 + z * (phone ? 1.9 : 1.5)).toFixed(4));
+    s.setProperty("--ws", (1 + z * 0.35).toFixed(4));
+    s.setProperty("--wo", (1 - 0.55 * z).toFixed(3));
+    wallOn = p < 0.97;
     s.setProperty("--px", (z * (vw * (phone ? 0.5 : 0.63) - cap.x)).toFixed(1) + "px");
     s.setProperty("--py", (z * (vh * (phone ? 0.36 : 0.42) - cap.y)).toFixed(1) + "px");
     s.setProperty("--shade", (0.3 * z + 0.45 * clamp((p - 0.86) / 0.14)).toFixed(3));
@@ -226,19 +269,62 @@ function frame() {
 addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
 addEventListener("resize", measure);
 
-/* ---------- intro ---------- */
+/* ---------- intro: TV static with its hiss ---------- */
+function staticSound(ctx, secs) {
+  const t = ctx.currentTime + 0.02, len = Math.floor(ctx.sampleRate * (secs + 0.3));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const n = ctx.createBufferSource(); n.buffer = buf;
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 700;
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7500;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.04);
+  [[0.3, 0.07], [0.36, 0.2], [0.62, 0.11], [0.7, 0.17]].forEach(([s, v]) => g.gain.setValueAtTime(v, t + s));   // little dips, like a loose antenna
+  g.gain.setValueAtTime(0.16, t + secs - 0.05); g.gain.linearRampToValueAtTime(0, t + secs);
+  n.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ctx.destination);
+  n.start(t); n.stop(t + secs + 0.2);
+  const o = ctx.createOscillator(), og = ctx.createGain();     // the soft thump of a tube switching off
+  o.type = "sine"; o.frequency.setValueAtTime(140, t + secs); o.frequency.exponentialRampToValueAtTime(40, t + secs + 0.18);
+  og.gain.setValueAtTime(0.0001, t); og.gain.setValueAtTime(0.25, t + secs); og.gain.exponentialRampToValueAtTime(0.0001, t + secs + 0.2);
+  o.connect(og); og.connect(ctx.destination); o.start(t + secs - 0.01); o.stop(t + secs + 0.25);
+}
 function intro() {
   const c = $(".curtain__static");
   if (calm) { document.body.classList.remove("is-intro"); return; }
-  const g = c.getContext("2d"); c.width = 160; c.height = 90;
-  const img = g.createImageData(160, 90);
-  let live = true;
+  const LEN = 2100, t0 = performance.now();
+  const dpr = Math.min(3, devicePixelRatio || 1), W = Math.min(960, Math.ceil(innerWidth * dpr / 2)), H = Math.min(900, Math.ceil(innerHeight * dpr / 2));
+  const g = c.getContext("2d"); c.width = W; c.height = H;
+  const img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer);
+  let live = true, seed = (Math.random() * 1e9) | 0, bar = 0;
   (function noise() {
     if (!live) return;
-    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    bar = (bar + H * 0.011) % (H * 1.6);                     // slow bright band rolling down, like a set with no signal
+    const tear = Math.random() < 0.08 ? (Math.random() * H) | 0 : -1;
+    for (let y = 0; y < H; y++) {
+      const d = Math.abs(y - bar), lift = d < H * 0.09 ? 42 * (1 - d / (H * 0.09)) : 0;
+      const dark = tear >= 0 && y >= tear && y < tear + 5 ? 0.35 : 1;
+      let x = 0, row = y * W;
+      while (x < W) {
+        seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+        const r = seed >>> 0, run = 1 + (r & 3);               // grains are wider than tall, as on a real tube
+        let v = (r >>> 8) & 255; v = v < 96 ? v * 0.35 : v;     // crush the lows so it reads as snow, not grey fog
+        v = Math.min(255, (v + lift) * dark) | 0;
+        const col = 0xff000000 | (v << 16) | (v << 8) | v;
+        for (let k = 0; k < run && x < W; k++) px[row + x++] = col;
+      }
+    }
     g.putImageData(img, 0, 0); requestAnimationFrame(noise);
   })();
-  setTimeout(() => { document.body.classList.remove("is-intro"); setTimeout(() => { live = false; }, 1000); }, 1500);
+  // Sound: browsers only allow it once the visitor has interacted with the site. Play if allowed, or as soon as they touch the page during the intro.
+  const AC = window.AudioContext || window.webkitAudioContext; let ctx, played = false;
+  const play = () => { if (played || !ctx || ctx.state !== "running") return; const left = (LEN - (performance.now() - t0)) / 1000; if (left > 0.25) { played = true; try { staticSound(ctx, left); } catch (e) {} } };
+  if (AC) { try { ctx = new AC(); } catch (e) {} }
+  if (ctx) {
+    setTimeout(play, 80);
+    const wake = () => { ctx.resume().then(play).catch(() => {}); };
+    ["pointerdown", "keydown", "touchstart"].forEach(ev => addEventListener(ev, wake, { once: true, passive: true }));
+  }
+  setTimeout(() => { document.body.classList.remove("is-intro"); setTimeout(() => { live = false; }, 600); }, LEN);
 }
 
 applyLang();
