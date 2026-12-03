@@ -8,12 +8,13 @@
 <meta name="description" content="Creative Department is Luis E. Ortiz. AI film, 3D, motion design and art direction from Puerto Rico.">
 <link rel="icon" href="../assets/img/favicon.svg">
 <link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v2.css?v=2">
+<link rel="stylesheet" href="css/v2.css?v=3">
 </head>
 <body class="is-intro">
 
 <div class="curtain" aria-hidden="true">
   <canvas class="curtain__static"></canvas>
+  <div class="curtain__tube"></div>
   <img class="curtain__logo" src="../assets/img/logo.png" alt="">
 </div>
 
@@ -21,7 +22,7 @@
 <header class="nav">
   <div class="nav__right">
     <button class="nav__lang" type="button" aria-label="Cambiar a español">ES</button>
-    <a class="btn btn--gel" href="https://ig.me/m/elcreativedepartment" target="_blank" rel="noopener" data-es="Empieza un proyecto">Start a project</a>
+    <a class="btn btn--gel" data-brief href="https://ig.me/m/elcreativedepartment" target="_blank" rel="noopener" data-es="Empieza un proyecto">Start a project</a>
   </div>
 </header>
 
@@ -30,8 +31,9 @@
 <!-- 1. Opening: portrait, camera push to the cap, then the word roll -->
 <section class="open" data-pin data-tail="1">
   <div class="open__stage">
+    <div class="open__wall" aria-hidden="true"></div>
     <div class="open__glow"></div>
-    <div class="open__photo"><img src="../assets/img/luis.png" alt="Luis E. Ortiz in a red Creative Department cap"></div>
+    <div class="open__photo"><img src="../assets/img/luis_hd.webp" width="896" height="1718" alt="Luis E. Ortiz in a red Creative Department cap"></div>
     <div class="open__shade"></div>
     <div class="open__title">
       <img src="../assets/img/logo.png" alt="Creative Department">
@@ -164,7 +166,7 @@
   </div>
   <div class="end__band">
     <div class="end__word shout" data-es="HABLEMOS">LET'S TALK</div>
-    <a class="btn btn--ink end__btn" href="https://ig.me/m/elcreativedepartment" target="_blank" rel="noopener" data-es="Escríbeme por Instagram">Message me on Instagram</a>
+    <a class="btn btn--ink end__btn" data-brief href="https://ig.me/m/elcreativedepartment" target="_blank" rel="noopener" data-es="Empieza un proyecto">Start a project</a>
   </div>
 </section>
 
@@ -176,6 +178,7 @@
   <div class="player__meta"><b></b><span></span></div>
 </dialog>
 
-<script type="module" src="js/v2.js?v=2"></script>
+<script type="module" src="js/v2.js?v=3"></script>
+<script type="module" src="../js/brief.js?v=8"></script>
 </body>
 </html>
