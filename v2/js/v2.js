@@ -108,13 +108,6 @@ document.addEventListener("click", e => {
 $(".player__close").addEventListener("click", () => player.close());
 player.addEventListener("close", () => { pv.pause(); pv.removeAttribute("src"); pv.load(); });
 
-/* ---------- brief form: any [data-brief] opens it ---------- */
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-brief]"), fab = $(".fab");
-  if (!b || !fab) return;            // if the form script did not load, the link still goes to Instagram
-  e.preventDefault(); fab.hidden = false; fab.click();
-});
-
 /* ---------- hero wall of screens ---------- */
 const WALL = ["harry","vans","skullrider","hekate","titan","isla","meson","dragons","witch","quick","cupid","werewolf","precio","kill","flow","pigeon","gxsplit","coven","yuja","zombies","rav4","slowmagic","iseethem","jurassic","ath","bee","constantine","thriller","you","pulse","rooftop","bedwell"];
 const wallEl = $(".open__wall"), wallRows = [];
