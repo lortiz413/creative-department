@@ -9,6 +9,8 @@ const ease = t => t * t * (3 - 2 * t);
 const A = "../assets/";
 const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const lite = matchMedia("(hover:none)").matches || innerWidth <= 820;   // phones and tablets get the light build
+if (lite) document.documentElement.classList.add("is-touch");
 
 const ALL = [...BUILT, ...FEATURED, ...EXTRA, ...MORE, ...FAN, ...FILMS];
 const byId = Object.fromEntries(ALL.map(f => [f.id, f]));
@@ -47,7 +49,7 @@ $("#scenes").innerHTML = LEAD.map((l, i) => {
   const f = byId[l.id];
   return `<section class="scene" data-id="${f.id}">
     <div class="scene__stage">
-      <div class="scene__media"><video muted loop playsinline preload="none" poster="${A}posters/${f.id}.jpg" data-src="${A}video/${f.id}.mp4"></video></div>
+      <div class="scene__media"><video muted loop playsinline preload="none" poster="${A}posters/${f.id}.jpg" data-src="${A}video/${f.id}.mp4" data-src-m="${A}video/m/${f.id}.mp4"></video></div>
       <div class="scene__text">
         <p class="scene__kind" data-es="${esc(name(f) + ". " + f.kind.es)}">${name(f)}. ${f.kind.en}</p>
         <h2 class="head" data-es="${esc(l.es)}">${l.en}</h2>
@@ -112,7 +114,7 @@ player.addEventListener("close", () => { pv.pause(); pv.removeAttribute("src"); 
 const WALL = ["harry","vans","skullrider","hekate","titan","isla","meson","dragons","witch","quick","cupid","werewolf","precio","kill","flow","pigeon","gxsplit","coven","yuja","zombies","rav4","slowmagic","iseethem","jurassic","ath","bee","constantine","thriller","you","pulse","rooftop","bedwell"];
 const wallEl = $(".open__wall"), wallRows = [];
 {
-  const R = 5, per = Math.ceil(WALL.length / R);
+  const R = lite ? 4 : 5, per = lite ? 5 : Math.ceil(WALL.length / R);
   for (let r = 0; r < R; r++) {
     const ids = []; for (let k = 0; k < per; k++) ids.push(WALL[(r * per + k) % WALL.length]);
     const row = document.createElement("div"); row.className = "wall__row";
@@ -135,7 +137,7 @@ if (!calm) {
   requestAnimationFrame(wallTick);
   setInterval(() => {
     if (!wallOn || document.hidden) return;
-    const all = wallEl.querySelectorAll("i"), el = all[Math.random() * all.length | 0];
+    const all = wallEl.children[Math.random() * wallRows.length | 0].children, el = all[Math.random() * all.length | 0];
     el.classList.add("zap"); setTimeout(() => el.classList.remove("zap"), 140);
   }, 700);
 }
@@ -143,7 +145,7 @@ if (!calm) {
 /* ---------- lazy video: load and play only while on screen ---------- */
 const vio = new IntersectionObserver(es => es.forEach(e => {
   const v = e.target;
-  if (e.isIntersecting) { if (!v.src) v.src = innerWidth > 820 ? v.dataset.src.replace("sizzle_m", "sizzle") : v.dataset.src; v.play().catch(() => {}); } else if (v.src) v.pause();
+  if (e.isIntersecting) { if (!v.src) v.src = lite ? (v.dataset.srcM || v.dataset.src) : v.dataset.src.replace("sizzle_m", "sizzle"); v.play().catch(() => {}); } else if (v.src) v.pause();
 }), { rootMargin: "20% 0px" });
 $$("video[data-src]").forEach(v => vio.observe(v));
 
@@ -173,13 +175,22 @@ const list = $(".roll__list"), lis = $$("li", list);
 const scenes = $$(".scene"), about = $(".about"), tapes = $(".tapes"), seq = $(".seq");
 const print = $(".print"), cols = $$(".print__col"), hz = $(".hz"), track = $(".hz__track"), stamp = $(".stamp");
 const tabs = $$(".seq__tabs span"), endWord = $(".end__word");
-let vw = 0, vh = 0, cap = { x: 0, y: 0 }, lyEnd = 0, hzDist = 0, phone = false;
+let vw = 0, vh = 0, cap = { x: 0, y: 0 }, lyEnd = 0, hzDist = 0, phone = false, liMid = [], lastW = 0;
+const tapeIn = $$(".tape__in", tapes), logo = $(".nav__logo"), lightTop = new Set();
+let hzLight = false;
+const paintLogo = () => logo.classList.toggle("is-dark", lightTop.size > 0 || hzLight);
+if (lite) {   // the logo flips to dark over light sections; cheaper than blending the whole page under it
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? lightTop.add(e.target) : lightTop.delete(e.target)); paintLogo(); }, { rootMargin: "0px 0px -93% 0px" });
+  [about, tapes, print, $(".how"), $(".end")].forEach(el => io.observe(el));
+}
 
 function measure() {
   vw = innerWidth; vh = innerHeight; phone = vw <= 820;
   const w = photo.offsetWidth, h = photo.offsetHeight;
   cap = { x: vw / 2 - w / 2 + 0.68 * w, y: vh - h + 0.075 * h };
+  lastW = vw;
   const lh = lis[0].offsetHeight;
+  liMid = lis.map(li => li.offsetTop + li.offsetHeight / 2);
   lyEnd = vh * (phone ? 0.62 : 0.5) - (list.offsetHeight - lh / 2);
   endWord.style.fontSize = "200px";
   endWord.style.fontSize = (200 * (vw * 0.94) / endWord.scrollWidth).toFixed(1) + "px";
@@ -196,14 +207,14 @@ function frame() {
   ticking = false;
   // opening
   const p = pin(open, 1);
-  if (p < 1 || open.getBoundingClientRect().bottom > 0) {
+  if (open.getBoundingClientRect().bottom > 0) {
     const z = ease(clamp((p - 0.03) / 0.3));
     const s = stage.style;
     s.setProperty("--foot", (1 - clamp(p / 0.07)).toFixed(3));
     s.setProperty("--z", (1 + z * (phone ? 1.9 : 1.5)).toFixed(4));
     s.setProperty("--ws", (1 + z * 0.35).toFixed(4));
     s.setProperty("--wo", (1 - 0.55 * z).toFixed(3));
-    wallOn = p < 0.97;
+    wallOn = p < (lite ? 0.4 : 0.97);
     s.setProperty("--px", (z * (vw * (phone ? 0.5 : 0.63) - cap.x)).toFixed(1) + "px");
     s.setProperty("--py", (z * (vh * (phone ? 0.36 : 0.42) - cap.y)).toFixed(1) + "px");
     s.setProperty("--shade", (0.3 * z + 0.45 * clamp((p - 0.86) / 0.14)).toFixed(3));
@@ -212,12 +223,12 @@ function frame() {
     s.setProperty("--ly", ly.toFixed(1) + "px");
     const out = 1 - clamp((p - 0.8) / 0.08);
     lis.forEach((li, i) => {
-      const c = ly + li.offsetTop + li.offsetHeight / 2;
+      const c = ly + liMid[i];
       let o = clamp((c - vh * (phone ? 0.36 : 0.06)) / (vh * 0.12));
       if (i < lis.length - 1) o *= out;
       li.style.opacity = o.toFixed(2);
     });
-  }
+  } else if (wallOn) wallOn = false;
   // scenes
   scenes.forEach(sc => {
     const r = sc.getBoundingClientRect();
@@ -229,10 +240,10 @@ function frame() {
     st.setProperty("--to", ease(clamp((1 - r.top / vh - 0.55) / 0.4)).toFixed(3));
   });
   // about cards
-  about.style.setProperty("--fan", ease(clamp(through(about) * 2.6 - 0.25)).toFixed(3));
+  { const r = about.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) about.style.setProperty("--fan", ease(clamp(through(about) * 2.6 - 0.25)).toFixed(3)); }
   // tapes
   {
-    const q = through(tapes), k = vw / 1400, t = $$(".tape__in", tapes);
+    const q = through(tapes), k = vw / 1400, t = tapeIn;
     if (q > 0 && q < 1) {
       t[0].style.setProperty("--tx", (-200 - q * 1900) * k + "px");
       t[1].style.setProperty("--tx", (-2400 + q * 1500) * k + "px");
@@ -254,13 +265,19 @@ function frame() {
   if (!phone) { const q = through(print); cols.forEach(c => c.style.setProperty("--cy", (parseFloat(c.dataset.speed) * (q - 0.5) * vh * 2.2).toFixed(1) + "px")); }
   // sideways archive
   {
-    const hp = pin(hz);
-    track.style.setProperty("--hx", (-hp * hzDist).toFixed(1) + "px");
-    stamp.style.setProperty("--rot", (hp * 300).toFixed(1) + "deg");
+    const r = hz.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) {
+      const hp = pin(hz);
+      track.style.setProperty("--hx", (-hp * hzDist).toFixed(1) + "px");
+      stamp.style.setProperty("--rot", (hp * 300).toFixed(1) + "deg");
+      if (lite) { const now = r.top < 60 && r.bottom > 60 && hp * hzDist > vw - 70; if (now !== hzLight) { hzLight = now; paintLogo(); } }
+    } else if (hzLight) { hzLight = false; paintLogo(); }
   }
   }
 addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-addEventListener("resize", measure);
+// On phones the address bar sliding in and out fires resize all the time; only a real width change needs a new layout.
+addEventListener("resize", () => { if (lite && innerWidth === lastW) return; measure(); });
+addEventListener("orientationchange", () => setTimeout(measure, 300));
 
 /* ---------- intro: TV static with its hiss ---------- */
 function staticSound(ctx, secs) {
@@ -285,7 +302,7 @@ function intro() {
   const c = $(".curtain__static");
   if (calm) { document.body.classList.remove("is-intro"); return; }
   const LEN = 2100, t0 = performance.now();
-  const dpr = Math.min(3, devicePixelRatio || 1), W = Math.min(960, Math.ceil(innerWidth * dpr / 2)), H = Math.min(900, Math.ceil(innerHeight * dpr / 2));
+  const dpr = Math.min(lite ? 2 : 3, devicePixelRatio || 1), W = Math.min(960, Math.ceil(innerWidth * dpr / 2)), H = Math.min(lite ? 640 : 900, Math.ceil(innerHeight * dpr / 2));
   const g = c.getContext("2d"); c.width = W; c.height = H;
   const img = g.createImageData(W, H), px = new Uint32Array(img.data.buffer);
   let live = true, seed = (Math.random() * 1e9) | 0, bar = 0;
