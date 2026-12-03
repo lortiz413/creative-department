@@ -140,7 +140,7 @@ const open = $(".open"), photo = $(".open__photo"), stage = $(".open__stage");
 const list = $(".roll__list"), lis = $$("li", list);
 const scenes = $$(".scene"), about = $(".about"), tapes = $(".tapes"), seq = $(".seq");
 const print = $(".print"), cols = $$(".print__col"), hz = $(".hz"), track = $(".hz__track"), stamp = $(".stamp");
-const tabs = $$(".seq__tabs span"), endBand = $(".end__band");
+const tabs = $$(".seq__tabs span"), endWord = $(".end__word");
 let vw = 0, vh = 0, cap = { x: 0, y: 0 }, lyEnd = 0, hzDist = 0, phone = false;
 
 function measure() {
@@ -149,6 +149,8 @@ function measure() {
   cap = { x: vw / 2 - w / 2 + 0.68 * w, y: vh - h + 0.075 * h };
   const lh = lis[0].offsetHeight;
   lyEnd = vh * (phone ? 0.62 : 0.5) - (list.offsetHeight - lh / 2);
+  endWord.style.fontSize = "200px";
+  endWord.style.fontSize = (200 * (vw * 0.94) / endWord.scrollWidth).toFixed(1) + "px";
   hzDist = Math.max(0, track.scrollWidth - vw);
   hz.style.height = vh + hzDist + "px";
   frame();
@@ -220,9 +222,7 @@ function frame() {
     track.style.setProperty("--hx", (-hp * hzDist).toFixed(1) + "px");
     stamp.style.setProperty("--rot", (hp * 300).toFixed(1) + "deg");
   }
-  // end word drift
-  endBand.style.setProperty("--ex", ((through(endBand) - 0.5) * -vw * 0.5).toFixed(1) + "px");
-}
+  }
 addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
 addEventListener("resize", measure);
 
