@@ -1,5 +1,5 @@
 // Creative Department, preview build 2. One scroll loop drives every pinned section.
-import { FEATURED, FILMS, FAN, MORE, BUILT, EXTRA } from "../../js/works.js?v=8";
+import { FEATURED, FILMS, FAN, MORE, BUILT, EXTRA } from "../../js/works.js?v=9";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -42,6 +42,9 @@ const LEAD = [
   { id: "meson", en: "Christmas, <span>built in Blender.</span>", es: "Navidad, <span>hecha en Blender.</span>" },
   { id: "gxsplit", en: "Previz first, <span>picture second.</span>", es: "Primero el previz, <span>después la imagen.</span>" },
   { id: "precio", en: "Half 3D, <span>half real.</span>", es: "Mitad 3D, <span>mitad real.</span>" },
+  { id: "copur", en: "A dunk, <span>then the sandwich.</span>", es: "Un donqueo, <span>y después el sándwich.</span>" },
+  { id: "redcarpet", en: "Every flash <span>on the lineup.</span>", es: "Todos los flashes <span>sobre la línea.</span>" },
+  { id: "coop", en: "Same restaurant, <span>a new generation.</span>", es: "El mismo restaurante, <span>otra generación.</span>" },
   { id: "cupid", en: "Cupid shoots first <span>and misses.</span>", es: "Cupido dispara primero <span>y falla.</span>" }
 ];
 const esc = s => s.replace(/"/g, "&quot;");
