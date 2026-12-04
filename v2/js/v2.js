@@ -40,8 +40,8 @@ $(".nav__lang").addEventListener("click", () => {
 /* ---------- lead scenes ---------- */
 const LEAD = [
   { id: "meson", en: "Christmas, <span>built in Blender.</span>", es: "Navidad, <span>hecha en Blender.</span>" },
-  { id: "gxsplit", en: "Previz first, <span>picture second.</span>", es: "Primero el previz, <span>después la imagen.</span>" },
   { id: "precio", en: "Half 3D, <span>half real.</span>", es: "Mitad 3D, <span>mitad real.</span>" },
+  { id: "gxsplit", en: "Previz first, <span>picture second.</span>", es: "Primero el previz, <span>después la imagen.</span>" },
   { id: "copur", en: "A dunk, <span>then the sandwich.</span>", es: "Un donqueo, <span>y después el sándwich.</span>" },
   { id: "redcarpet", en: "Every flash <span>on the lineup.</span>", es: "Todos los flashes <span>sobre la línea.</span>" },
   { id: "coop", en: "Same restaurant, <span>a new generation.</span>", es: "El mismo restaurante, <span>otra generación.</span>" },
