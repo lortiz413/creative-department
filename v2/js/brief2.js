@@ -1,6 +1,6 @@
 // "Start a project": the brief form for the preview build.
 // With ENDPOINT set, the brief is sent straight to Luis. With it empty, it falls back to copy and Instagram.
-const ENDPOINT = "";   // filled in once the form service is activated
+const ENDPOINT = "https://formsubmit.co/ajax/octodesign413@gmail.com";
 const IG = "https://ig.me/m/elcreativedepartment";
 const T = {
   en: {
